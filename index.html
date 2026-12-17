@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>打靶彈藥管理系統</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap');
+
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html{
+    min-height:100%;
+}
+
+body{
+    font-family:"Noto Sans TC", Arial, sans-serif;
+    margin:0;
+    padding:12px;
+    padding-bottom:28px;
+    background:
+        radial-gradient(circle at top left, rgba(180,133,44,.16), transparent 32%),
+        radial-gradient(circle at bottom right, rgba(97,255,125,.08), transparent 28%),
+        linear-gradient(135deg, rgba(12,18,14,.98), rgba(25,31,22,.98)),
+        repeating-linear-gradient(45deg, #24301d 0 34px, #3a4327 34px 68px, #11180f 68px 102px);
+    color:#e8e2c7;
+}
+
+.container{
+    width:100%;
+    max-width:520px;
+    margin:auto;
+    background:rgba(10,15,12,.94);
+    padding:14px;
+    border-radius:10px;
+    border:1px solid rgba(201,142,43,.8);
+    box-shadow:
+        0 0 0 1px rgba(115,255,136,.12) inset,
+        0 10px 28px rgba(0,0,0,.6);
+}
+
+h1,h2{
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    text-align:center;
+    color:#f0b13f;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+}
+
+h1{
+    font-size:28px;
+    margin:10px 0 18px;
+    font-weight:700;
+    text-shadow:0 0 12px rgba(240,177,63,.25);
+}
+
+h2{
+    font-size:22px;
+    margin:0 0 12px;
+    font-weight:700;
+}
+
+.section{
+    margin-top:16px;
+    padding:14px;
+    border:1px solid rgba(125,151,83,.75);
+    border-radius:10px;
+    background:
+        linear-gradient(180deg, rgba(42,51,32,.82), rgba(20,27,20,.82));
+    box-shadow:0 0 0 1px rgba(255,255,255,.03) inset;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:.8px;
+    color:#d8c28a;
+}
+
+input{
+    width:100%;
+    padding:13px;
+    margin-top:6px;
+    border-radius:6px;
+    border:1px solid rgba(151,171,105,.85);
+    background:#0d140f;
+    color:#f7f0cf;
+    font-family:"Share Tech Mono","Noto Sans TC",monospace;
+    font-size:18px;
+    box-shadow:0 0 0 1px rgba(115,255,136,.05) inset;
+}
+
+input:focus{
+    outline:none;
+    border-color:#f0b13f;
+    box-shadow:
+        0 0 0 1px rgba(240,177,63,.35),
+        0 0 12px rgba(240,177,63,.15);
+}
+
+input::placeholder{
+    color:#857d5e;
+    font-family:"Noto Sans TC",sans-serif;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    margin-top:14px;
+    padding:13px;
+    border:none;
+    border-radius:6px;
+    background:linear-gradient(180deg, #7b873d, #4f5d28);
+    color:#fff7d5;
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;
+}
+
+button:active{
+    transform:scale(.99);
+}
+
+.button-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+}
+
+.button-row button{
+    margin-top:0;
+}
+
+.btn-edit{
+    background:linear-gradient(180deg, #c08a2d, #80561c);
+}
+
+.btn-save{
+    background:linear-gradient(180deg, #3f9d52, #236831);
+}
+
+.btn-cancel{
+    background:linear-gradient(180deg, #747a78, #4d5251);
+}
+
+.btn-clear{
+    background:linear-gradient(180deg, #a13a2f, #67211c);
+}
+
+.good{
+    color:#78ff8c;
+    font-weight:900;
+    text-shadow:0 0 8px rgba(120,255,140,.25);
+}
+
+.bad{
+    color:#ff6f5f;
+    font-weight:900;
+    text-shadow:0 0 8px rgba(255,111,95,.22);
+}
+
+.warn{
+    color:#f0b13f;
+    font-weight:900;
+}
+
+.summary{
+    margin-top:14px;
+    background:
+        linear-gradient(180deg, rgba(11,18,14,.96), rgba(7,11,9,.96));
+    padding:14px;
+    border-radius:8px;
+    border-left:4px solid #f0b13f;
+    line-height:1.9;
+    font-size:15px;
+    box-shadow:0 0 0 1px rgba(125,151,83,.32) inset;
+}
+
+.summary strong,
+.data-row span:last-child,
+.wave-status{
+    font-family:"Share Tech Mono","Noto Sans TC",monospace;
+}
+
+.wave-card{
+    background:
+        linear-gradient(180deg, rgba(15,22,17,.98), rgba(8,12,10,.98));
+    border:1px solid rgba(125,151,83,.75);
+    border-radius:8px;
+    padding:14px;
+    margin-top:14px;
+    box-shadow:
+        0 0 0 1px rgba(240,177,63,.08) inset,
+        0 6px 16px rgba(0,0,0,.32);
+}
+
+.wave-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+}
+
+.wave-title{
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    font-size:22px;
+    color:#f0b13f;
+    font-weight:700;
+    word-break:break-word;
+    letter-spacing:1px;
+}
+
+.wave-status{
+    font-size:14px;
+    text-align:right;
+    min-width:86px;
+    color:#d8c28a;
+}
+
+.wave-content{
+    margin-top:12px;
+    border-top:1px solid rgba(125,151,83,.28);
+    padding-top:8px;
+}
+
+.data-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    border-bottom:1px solid rgba(125,151,83,.24);
+    padding:9px 0;
+    font-size:15px;
+}
+
+.data-row span:first-child{
+    color:#bdb58c;
+    min-width:108px;
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    font-weight:700;
+    letter-spacing:.5px;
+}
+
+.data-row span:last-child{
+    font-weight:700;
+    text-align:right;
+    word-break:break-word;
+    color:#f7f0cf;
+}
+
+.edit-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.edit-grid label{
+    margin-top:0;
+}
+
+.small-note{
+    color:#bdb58c;
+    font-size:13px;
+    line-height:1.6;
+    margin-top:8px;
+}
+
+.empty{
+    text-align:center;
+    color:#bdb58c;
+    padding:12px 0;
+    font-family:"Rajdhani","Noto Sans TC",sans-serif;
+    letter-spacing:1px;
+}
+
+
+.progress-wrap{
+    margin-top:14px;
+    background:#080d0a;
+    border:1px solid rgba(125,151,83,.55);
+    border-radius:8px;
+    overflow:hidden;
+    height:24px;
+    position:relative;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, #3f9d52, #f0b13f);
+    transition:width .25s ease;
+}
+
+.progress-text{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:"Share Tech Mono","Noto Sans TC",monospace;
+    font-size:13px;
+    font-weight:700;
+    color:#fff7d5;
+    text-shadow:0 1px 2px rgba(0,0,0,.8);
+}
+
+.quick-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:12px;
+}
+
+.quick-actions button{
+    margin-top:0;
+    padding:11px;
+    font-size:16px;
+}
+
+.btn-delete{
+    background:linear-gradient(180deg, #a13a2f, #67211c);
+}
+
+.alert-box{
+    display:none;
+    margin-top:14px;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid rgba(255,111,95,.75);
+    background:rgba(85,20,16,.65);
+    color:#ffd5cf;
+    font-size:14px;
+    line-height:1.7;
+}
+
+@media (max-width:360px){
+    body{ padding:8px; }
+    .container{ padding:10px; }
+    h1{ font-size:25px; }
+    .edit-grid{ grid-template-columns:1fr; }
+    .button-row{ flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AMMO CONTROL<br>打靶彈藥管理系統</h1>
+
+<div class="section">
+    <h2>基本資料</h2>
+
+    <label>提領彈藥總數</label>
+    <input type="number" id="totalAmmo" inputmode="numeric" oninput="calculateExpectedWaves()">
+
+    <label>每人配發彈藥</label>
+    <input type="number" id="ammoPerPerson" inputmode="numeric" oninput="calculateExpectedWaves()">
+
+    <label>每波靶位數</label>
+    <input type="number" id="targetsPerWave" inputmode="numeric" oninput="calculateExpectedWaves()">
+
+    <div class="summary" id="expectedResult">請輸入基本資料</div>
+
+    <div class="progress-wrap">
+        <div class="progress-bar" id="ammoProgressBar"></div>
+        <div class="progress-text" id="ammoProgressText">射擊進度 0%</div>
+    </div>
+
+    <div class="alert-box" id="alertBox"></div>
+
+    <button class="btn-clear" onclick="clearAllData()">一鍵清除全部資料</button>
+</div>
+
+<div class="section">
+    <h2>新增波次資料</h2>
+
+    <label>波次名稱</label>
+    <input type="text" id="waveNumber" placeholder="例如：第1波-A組、夜射(一)">
+
+    <label>本波射擊人數</label>
+    <input type="number" id="peopleCount" inputmode="numeric">
+
+    <label>繳回實彈數量</label>
+    <input type="number" id="returnedLiveAmmo" inputmode="numeric" placeholder="沒有則留空">
+
+    <label>多彈殼</label>
+    <input type="number" id="extraCases" inputmode="numeric" placeholder="沒有則留空">
+
+    <label>少彈殼</label>
+    <input type="number" id="missingCases" inputmode="numeric" placeholder="沒有則留空">
+
+    <label>故障彈數量</label>
+    <input type="number" id="malfunctionAmmo" inputmode="numeric" placeholder="沒有則留空">
+
+    <button onclick="addWave()">新增波次</button>
+
+    <div class="small-note">
+        提醒：多彈殼、少彈殼、故障彈、繳回實彈若無狀況可留空。
+    </div>
+</div>
+
+<div class="section">
+    <h2>波次紀錄</h2>
+
+    <div id="waveList"></div>
+
+    <div class="summary" id="summary">尚未輸入資料</div>
+</div>
+
+</div>
+
+<script>
+let waves = [];
+const STORAGE_KEY = "ammoCalculatorData_v7";
+
+function safeNumber(value){
+    if(value === "" || value === null || value === undefined) return 0;
+    const num = Number(value);
+    return Number.isFinite(num) ? num : 0;
+}
+
+function getNumber(id){
+    return safeNumber(document.getElementById(id).value);
+}
+
+function escapeHtml(text){
+    return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function saveData(){
+    try{
+        const data = {
+            totalAmmo: document.getElementById("totalAmmo").value,
+            ammoPerPerson: document.getElementById("ammoPerPerson").value,
+            targetsPerWave: document.getElementById("targetsPerWave").value,
+            waves: waves.map(item => ({
+                wave: String(item.wave ?? ""),
+                people: safeNumber(item.people),
+                returnedLiveAmmo: safeNumber(item.returnedLiveAmmo),
+                extraCases: safeNumber(item.extraCases),
+                missingCases: safeNumber(item.missingCases),
+                malfunction: safeNumber(item.malfunction),
+                editing: false,
+                collapsed: item.collapsed ?? true
+            }))
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }catch(error){
+        alert("資料自動保存失敗，可能是瀏覽器不支援 localStorage。");
+    }
+}
+
+function loadData(){
+    let savedData = localStorage.getItem(STORAGE_KEY);
+
+    if(!savedData){
+        savedData = localStorage.getItem("ammoCalculatorData");
+    }
+
+    if(!savedData) return;
+
+    try{
+        const data = JSON.parse(savedData);
+
+        document.getElementById("totalAmmo").value = data.totalAmmo || "";
+        document.getElementById("ammoPerPerson").value = data.ammoPerPerson || "";
+        document.getElementById("targetsPerWave").value = data.targetsPerWave || "";
+
+        waves = (data.waves || []).map(item => ({
+            wave: String(item.wave ?? ""),
+            people: safeNumber(item.people),
+            returnedLiveAmmo: safeNumber(item.returnedLiveAmmo),
+            extraCases: safeNumber(item.extraCases),
+            missingCases: safeNumber(item.missingCases),
+            malfunction: safeNumber(item.malfunction),
+            editing: false,
+            collapsed: item.collapsed ?? true
+        }));
+
+        saveData();
+    }catch(error){
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("ammoCalculatorData");
+        waves = [];
+    }
+}
+
+function calculateExpectedWaves(){
+    const totalAmmo = safeNumber(document.getElementById("totalAmmo").value);
+    const ammoPerPerson = safeNumber(document.getElementById("ammoPerPerson").value);
+    const targetsPerWave = safeNumber(document.getElementById("targetsPerWave").value);
+
+    if(totalAmmo <= 0 || ammoPerPerson <= 0 || targetsPerWave <= 0){
+        document.getElementById("expectedResult").innerHTML = "請輸入基本資料";
+        renderWaves();
+        updateSummary();
+        saveData();
+        return;
+    }
+
+    const totalPeople = Math.floor(totalAmmo / ammoPerPerson);
+    const fullWaves = Math.floor(totalPeople / targetsPerWave);
+    const remainingPeople = totalPeople % targetsPerWave;
+
+    document.getElementById("expectedResult").innerHTML = `
+        可射擊總人數：<strong>${totalPeople}</strong> 人<br>
+        預計完整波次：<strong>${fullWaves}</strong> 波<br>
+        最後不足一波人數：<strong>${remainingPeople}</strong> 人
+    `;
+
+    renderWaves();
+    updateSummary();
+    saveData();
+}
+
+function addWave(){
+    const ammoPerPerson = safeNumber(document.getElementById("ammoPerPerson").value);
+
+    const wave = document.getElementById("waveNumber").value.trim();
+    const people = getNumber("peopleCount");
+    const returnedLiveAmmo = getNumber("returnedLiveAmmo");
+    const extraCases = getNumber("extraCases");
+    const missingCases = getNumber("missingCases");
+    const malfunction = getNumber("malfunctionAmmo");
+
+    if(ammoPerPerson <= 0){
+        alert("請先輸入每人配發彈藥");
+        return;
+    }
+
+    if(!wave || people <= 0){
+        alert("請輸入波次名稱與射擊人數");
+        return;
+    }
+
+    waves.push({
+        wave,
+        people,
+        returnedLiveAmmo,
+        extraCases,
+        missingCases,
+        malfunction,
+        editing:false,
+        collapsed:true
+    });
+
+    renderWaves();
+    updateSummary();
+    saveData();
+    clearInputs();
+}
+
+function toggleWave(index){
+    if(waves[index].editing) return;
+    waves[index].collapsed = !waves[index].collapsed;
+    renderWaves();
+    saveData();
+}
+
+function renderWaves(){
+    const totalAmmo = safeNumber(document.getElementById("totalAmmo").value);
+    const ammoPerPerson = safeNumber(document.getElementById("ammoPerPerson").value);
+    const waveList = document.getElementById("waveList");
+
+    waveList.innerHTML = "";
+
+    if(waves.length === 0){
+        waveList.innerHTML = `<div class="empty">尚無波次紀錄</div>`;
+        return;
+    }
+
+    let runningUsed = 0;
+    let runningReturnedLiveAmmo = 0;
+
+    waves.forEach((item, index) => {
+        const shouldUse = item.people * ammoPerPerson;
+
+        runningUsed += shouldUse;
+        runningReturnedLiveAmmo += item.returnedLiveAmmo;
+
+        const remainingAmmo = totalAmmo - runningUsed + runningReturnedLiveAmmo;
+        const availableTargets = ammoPerPerson > 0 ? Math.floor(remainingAmmo / ammoPerPerson) : 0;
+
+        const hasCaseProblem = item.extraCases > 0 || item.missingCases > 0;
+        const hasReturnedLiveAmmo = item.returnedLiveAmmo > 0;
+        const hasMalfunction = item.malfunction > 0;
+
+        let resultText = "正常";
+        let resultClass = "good";
+
+        if(hasCaseProblem || hasReturnedLiveAmmo || hasMalfunction){
+            resultText = "有狀況";
+            resultClass = "bad";
+        }
+
+        const arrow = item.collapsed ? "展開 ▼" : "收合 ▲";
+        const waveName = escapeHtml(item.wave);
+
+        if(item.editing){
+            waveList.innerHTML += `
+                <div class="wave-card">
+                    <div class="wave-title">編輯 ${waveName}</div>
+
+                    <div class="edit-grid">
+                        <div>
+                            <label>波次名稱</label>
+                            <input type="text" id="editWave${index}" value="${waveName}">
+                        </div>
+
+                        <div>
+                            <label>射擊人數</label>
+                            <input type="number" inputmode="numeric" id="editPeople${index}" value="${item.people}">
+                        </div>
+
+                        <div>
+                            <label>繳回實彈</label>
+                            <input type="number" inputmode="numeric" id="editReturnedLiveAmmo${index}" value="${item.returnedLiveAmmo === 0 ? "" : item.returnedLiveAmmo}">
+                        </div>
+
+                        <div>
+                            <label>多彈殼</label>
+                            <input type="number" inputmode="numeric" id="editExtraCases${index}" value="${item.extraCases === 0 ? "" : item.extraCases}">
+                        </div>
+
+                        <div>
+                            <label>少彈殼</label>
+                            <input type="number" inputmode="numeric" id="editMissingCases${index}" value="${item.missingCases === 0 ? "" : item.missingCases}">
+                        </div>
+
+                        <div>
+                            <label>故障彈</label>
+                            <input type="number" inputmode="numeric" id="editMalfunction${index}" value="${item.malfunction === 0 ? "" : item.malfunction}">
+                        </div>
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-save" onclick="saveEdit(${index})">儲存</button>
+                        <button class="btn-cancel" onclick="cancelEdit(${index})">取消</button>
+                    </div>
+                </div>
+            `;
+        }else{
+            waveList.innerHTML += `
+                <div class="wave-card">
+                    <div class="wave-header" onclick="toggleWave(${index})">
+                        <div class="wave-title">${waveName}</div>
+                        <div class="wave-status">
+                            <span class="${resultClass}">${resultText}</span><br>
+                            ${arrow}
+                        </div>
+                    </div>
+
+                    <div class="wave-content" style="display:${item.collapsed ? "none" : "block"};">
+                        <div class="data-row"><span>射擊人數</span><span>${item.people} 人</span></div>
+                        <div class="data-row"><span>應使用彈藥</span><span>${shouldUse} 發</span></div>
+                        <div class="data-row"><span>繳回實彈</span><span class="${item.returnedLiveAmmo > 0 ? "warn" : ""}">${item.returnedLiveAmmo === 0 ? "" : item.returnedLiveAmmo + " 發"}</span></div>
+                        <div class="data-row"><span>多彈殼</span><span class="${item.extraCases === 0 ? "" : "bad"}">${item.extraCases === 0 ? "" : item.extraCases + " 顆"}</span></div>
+                        <div class="data-row"><span>少彈殼</span><span class="${item.missingCases === 0 ? "" : "bad"}">${item.missingCases === 0 ? "" : item.missingCases + " 顆"}</span></div>
+                        <div class="data-row"><span>故障彈</span><span class="${item.malfunction > 0 ? "warn" : ""}">${item.malfunction === 0 ? "" : item.malfunction + " 發"}</span></div>
+                        <div class="data-row"><span>剩餘彈藥</span><span>${remainingAmmo} 發</span></div>
+                        <div class="data-row"><span>可供靶位</span><span>${availableTargets} 個</span></div>
+                        <div class="data-row"><span>結果</span><span class="${resultClass}">${resultText}</span></div>
+
+                        <div class="button-row">
+                            <button class="btn-edit" onclick="editWave(${index}); event.stopPropagation();">編輯本波</button>
+                            <button class="btn-delete" onclick="deleteWave(${index}); event.stopPropagation();">刪除本波</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    });
+}
+
+function editWave(index){
+    waves[index].editing = true;
+    waves[index].collapsed = false;
+    renderWaves();
+    saveData();
+}
+
+function saveEdit(index){
+    const newWave = document.getElementById("editWave" + index).value.trim();
+    const newPeople = safeNumber(document.getElementById("editPeople" + index).value);
+
+    const newReturnedLiveAmmo = safeNumber(document.getElementById("editReturnedLiveAmmo" + index).value);
+    const newExtraCases = safeNumber(document.getElementById("editExtraCases" + index).value);
+    const newMissingCases = safeNumber(document.getElementById("editMissingCases" + index).value);
+    const newMalfunction = safeNumber(document.getElementById("editMalfunction" + index).value);
+
+    if(!newWave || newPeople <= 0){
+        alert("請完整輸入修改資料");
+        return;
+    }
+
+    waves[index] = {
+        wave:newWave,
+        people:newPeople,
+        returnedLiveAmmo:newReturnedLiveAmmo,
+        extraCases:newExtraCases,
+        missingCases:newMissingCases,
+        malfunction:newMalfunction,
+        editing:false,
+        collapsed:false
+    };
+
+    renderWaves();
+    updateSummary();
+    saveData();
+}
+
+function cancelEdit(index){
+    waves[index].editing = false;
+    renderWaves();
+    saveData();
+}
+
+
+function deleteWave(index){
+    const name = waves[index]?.wave || "本波";
+    if(confirm("確定要刪除「" + name + "」嗎？")){
+        waves.splice(index, 1);
+        renderWaves();
+        updateSummary();
+        saveData();
+    }
+}
+
+function expandAllWaves(){
+    waves = waves.map(item => ({
+        ...item,
+        collapsed:false,
+        editing:false
+    }));
+    renderWaves();
+    saveData();
+}
+
+function collapseAllWaves(){
+    waves = waves.map(item => ({
+        ...item,
+        collapsed:true,
+        editing:false
+    }));
+    renderWaves();
+    saveData();
+}
+
+function updateProgressAndAlerts(totalAmmo, totalUsed, remainAmmo, totalReturnedLiveAmmo, totalMalfunction, totalExtraCases, totalMissingCases){
+    const progressBar = document.getElementById("ammoProgressBar");
+    const progressText = document.getElementById("ammoProgressText");
+    const alertBox = document.getElementById("alertBox");
+
+    if(!progressBar || !progressText || !alertBox) return;
+
+    let percent = 0;
+
+    if(totalAmmo > 0){
+        percent = Math.round((totalUsed / totalAmmo) * 100);
+    }
+
+    const displayPercent = Math.max(0, Math.min(percent, 100));
+
+    progressBar.style.width = displayPercent + "%";
+    progressText.textContent = "射擊進度 " + displayPercent + "%";
+
+    let alerts = [];
+
+    if(remainAmmo < 0){
+        alerts.push("剩餘彈藥為負數，請檢查提領數、射擊人數或繳回實彈。");
+    }
+
+    if(totalExtraCases > 0){
+        alerts.push("目前有多彈殼：" + totalExtraCases + " 顆。");
+    }
+
+    if(totalMissingCases > 0){
+        alerts.push("目前有少彈殼：" + totalMissingCases + " 顆。");
+    }
+
+    if(totalMalfunction > 0){
+        alerts.push("目前有故障彈：" + totalMalfunction + " 發。");
+    }
+
+    if(totalReturnedLiveAmmo > 0){
+        alerts.push("目前有繳回實彈：" + totalReturnedLiveAmmo + " 發，已加回剩餘彈藥。");
+    }
+
+    if(alerts.length > 0){
+        alertBox.style.display = "block";
+        alertBox.innerHTML = alerts.map(item => "⚠ " + item).join("<br>");
+    }else{
+        alertBox.style.display = "none";
+        alertBox.innerHTML = "";
+    }
+}
+
+
+function updateSummary(){
+    const totalAmmo = safeNumber(document.getElementById("totalAmmo").value);
+    const ammoPerPerson = safeNumber(document.getElementById("ammoPerPerson").value);
+
+    let totalUsed = 0;
+    let totalReturnedLiveAmmo = 0;
+    let totalMalfunction = 0;
+    let totalExtraCases = 0;
+    let totalMissingCases = 0;
+
+    waves.forEach(item => {
+        totalUsed += item.people * ammoPerPerson;
+        totalReturnedLiveAmmo += item.returnedLiveAmmo;
+        totalMalfunction += item.malfunction;
+        totalExtraCases += item.extraCases;
+        totalMissingCases += item.missingCases;
+    });
+
+    const remainAmmo = totalAmmo - totalUsed + totalReturnedLiveAmmo;
+    const remainingTargets = ammoPerPerson > 0 ? Math.floor(remainAmmo / ammoPerPerson) : 0;
+
+    updateProgressAndAlerts(
+        totalAmmo,
+        totalUsed,
+        remainAmmo,
+        totalReturnedLiveAmmo,
+        totalMalfunction,
+        totalExtraCases,
+        totalMissingCases
+    );
+
+    let caseText = "";
+
+    if(totalExtraCases === 0 && totalMissingCases === 0){
+        caseText = `<span class="good">彈殼無異常</span>`;
+    }else{
+        caseText = `<span class="bad">多彈殼 ${totalExtraCases} 顆／少彈殼 ${totalMissingCases} 顆</span>`;
+    }
+
+    let ammoStatus = "";
+    if(remainAmmo < 0){
+        ammoStatus = `<br><span class="bad">提醒：剩餘彈藥為負數，請檢查提領數或波次資料。</span>`;
+    }
+
+    document.getElementById("summary").innerHTML = `
+        提領彈藥：<strong>${totalAmmo}</strong> 發<br>
+        已使用彈藥：<strong>${totalUsed}</strong> 發<br>
+        繳回實彈總數：<strong>${totalReturnedLiveAmmo}</strong> 發<br>
+        故障彈總數：<strong>${totalMalfunction}</strong> 發<br>
+        剩餘彈藥：<strong>${remainAmmo}</strong> 發<br>
+        剩餘彈藥可供靶位：<strong>${remainingTargets}</strong> 個靶位<br>
+        彈殼差異：${caseText}
+        ${ammoStatus}
+    `;
+}
+
+function clearInputs(){
+    document.getElementById("waveNumber").value = "";
+    document.getElementById("peopleCount").value = "";
+    document.getElementById("returnedLiveAmmo").value = "";
+    document.getElementById("extraCases").value = "";
+    document.getElementById("missingCases").value = "";
+    document.getElementById("malfunctionAmmo").value = "";
+}
+
+function clearAllData(){
+    if(confirm("確定要清除全部資料嗎？")){
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("ammoCalculatorData");
+
+        waves = [];
+
+        document.getElementById("totalAmmo").value = "";
+        document.getElementById("ammoPerPerson").value = "";
+        document.getElementById("targetsPerWave").value = "";
+
+        clearInputs();
+
+        document.getElementById("expectedResult").innerHTML = "請輸入基本資料";
+        document.getElementById("summary").innerHTML = "尚未輸入資料";
+        document.getElementById("waveList").innerHTML = `<div class="empty">尚無波次紀錄</div>`;
+        document.getElementById("ammoProgressBar").style.width = "0%";
+        document.getElementById("ammoProgressText").textContent = "射擊進度 0%";
+        document.getElementById("alertBox").style.display = "none";
+        document.getElementById("alertBox").innerHTML = "";
+    }
+}
+
+window.onload = function(){
+    loadData();
+    calculateExpectedWaves();
+};
+</script>
+
+</body>
+</html>

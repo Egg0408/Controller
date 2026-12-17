@@ -1,4 +1,4 @@
-const CACHE = 'armor-v4';
+const CACHE = 'armor-v5';
 
 self.addEventListener('install', event => {
   event.waitUntil(
